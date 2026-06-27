@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,6 +24,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@RequestBody User request) {
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -40,7 +42,7 @@ public class AuthController {
         String token = jwtService.generateToken(user);
         
         return ResponseEntity.ok(ApiResponse.success("User registered successfully", 
-            AuthResponse.builder().token(token).email(user.getEmail()).role(user.getRole()).build()));
+            AuthResponse.builder().token(token).email(user.getEmail()).role(user.getRole()).fullName(user.getFullName()).build()));
     }
 
     @PostMapping("/login")
@@ -53,6 +55,6 @@ public class AuthController {
         String token = jwtService.generateToken(user);
         
         return ResponseEntity.ok(ApiResponse.success("Login successful", 
-            AuthResponse.builder().token(token).email(user.getEmail()).role(user.getRole()).build()));
+            AuthResponse.builder().token(token).email(user.getEmail()).role(user.getRole()).fullName(user.getFullName()).build()));
     }
 }

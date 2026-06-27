@@ -1,5 +1,13 @@
 package com.ecr.ams.exception;
 
+import java.time.LocalDateTime;
+
+import java.util.HashMap;
+
+import java.util.Map;
+
+import com.ecr.ams.modules.assetassignment.exception.AssetAssignmentException;
+
 import com.ecr.ams.common.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -65,12 +73,29 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("A database constraint was violated (e.g., duplicate entry)", null));
     }
 
-    // 6. Catch-All for Unknown Errors (500 Internal Server Error)
+    // 6. Handle IllegalArgumentException (e.g. invalid status transitions) (400 Bad Request)
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(IllegalArgumentException ex) {
+        log.warn("Illegal argument: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(ex.getMessage(), null));
+    }
+
+    // 7. Catch-All for Unknown Errors (500 Internal Server Error)
     // This prevents raw Java stack traces from leaking to the client!
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGlobalException(Exception ex) {
         log.error("Unhandled exception occurred", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("An unexpected internal server error occurred", null));
+    }
+
+    @ExceptionHandler(AssetAssignmentException.class)
+    public ResponseEntity<Map<String, Object>> handleAssetAssignmentException(AssetAssignmentException ex) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", false);
+        response.put("message", ex.getMessage());
+        response.put("timestamp", LocalDateTime.now().toString());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }

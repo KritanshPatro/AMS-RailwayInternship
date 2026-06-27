@@ -22,4 +22,6 @@ public class AssetCreateRequest {
     @NotNull(message = "Purchase Cost is mandatory")
     @DecimalMin(value = "0.0", message = "Cost must be positive")
     private BigDecimal purchaseCost;
+
+    private String vendorId;
 }
